@@ -833,9 +833,74 @@
     .toast.show { transform: translateX(-50%) translateY(0); }
 
     .hidden { display: none !important; }
+
+    /* View Passcode Lock Overlay */
+    .view-lock-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      background: linear-gradient(160deg, #e0f4ff 0%, #f0f9ff 45%, #e6eeff 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .view-lock-card {
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid #cfe8ff;
+      border-radius: 24px;
+      padding: 24px 20px;
+      width: 100%;
+      max-width: 360px;
+      box-shadow: 0 12px 32px rgba(59, 130, 246, 0.14);
+      text-align: center;
+    }
+    .view-lock-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #7dd3fc 0%, #60a5fa 100%);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.25);
+    }
+    .view-lock-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: #0f3a6e;
+      margin: 0 0 6px;
+    }
+    .view-lock-sub {
+      font-size: 12px;
+      color: #64748b;
+      margin: 0 0 16px;
+    }
+    .view-lock-err {
+      color: #ef4444;
+      font-size: 12px;
+      font-weight: 700;
+      margin-top: 8px;
+      min-height: 16px;
+    }
+
   </style>
 </head>
 <body>
+  <!-- View Lock Overlay -->
+  <div class="view-lock-overlay" id="viewLockOverlay">
+    <div class="view-lock-card">
+      <div class="view-lock-icon">🔒</div>
+      <h2 class="view-lock-title">推し現場スケジュール</h2>
+      <p class="view-lock-sub">閲覧用の合言葉を入力してください</p>
+      <input class="form-input" id="viewPassInput" type="password" inputmode="numeric" placeholder="合言葉を入力" autocomplete="off" style="text-align:center; font-size:16px; letter-spacing:2px; margin-bottom:10px;" />
+      <button class="btn btn-primary" id="btnViewUnlock" type="button" style="width:100%; padding:11px;">開く</button>
+      <div class="view-lock-err" id="viewLockErr"></div>
+    </div>
+  </div>
+
   <div class="app-wrap">
     <!-- Header -->
     <header class="header-card">
@@ -1100,6 +1165,8 @@
       'use strict';
 
       // --- Constants ---
+      const VIEW_PASSCODE = '1228';
+      const SESSION_VIEW_AUTH = 'oshi_sched_view_auth';
       const PASSCODE = 'gizga';
       const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbyPzD64cNKgATcNzHuBamhi20Z43fCw6h0T65zLzbezfu9eR4zdb5J0XkvfTZnrTEWP4w/exec';
       const STORAGE_KEY_EVENTS = 'oshi_sched_events_v3';
@@ -2472,12 +2539,41 @@ memo (料金やドリンク代など)`;
       });
       $('btnSyncNow').addEventListener('click', () => pullFromCloud(false));
 
+      // --- View Lock ---
+      function unlockView() {
+        const ov = $('viewLockOverlay');
+        if (ov) ov.classList.add('hidden');
+        try { sessionStorage.setItem(SESSION_VIEW_AUTH, '1'); } catch (e) {}
+        if (getGasUrl()) pullFromCloud(true);
+      }
+
+      function tryUnlockView() {
+        const val = ($('viewPassInput').value || '').trim();
+        if (val === VIEW_PASSCODE) {
+          $('viewLockErr').textContent = '';
+          unlockView();
+        } else {
+          $('viewLockErr').textContent = '合言葉が違います';
+          $('viewPassInput').focus();
+        }
+      }
+
+      $('btnViewUnlock').addEventListener('click', tryUnlockView);
+      $('viewPassInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') tryUnlockView();
+      });
+
       // --- Instant Boot ---
       initPerformerUi();
       safeLoadStorage();
       render();
-      // 画面は即時表示しつつ、裏でスプレッドシートから最新を自動取得
-      if (getGasUrl()) pullFromCloud(true);
+      let isViewAuthed = false;
+      try { isViewAuthed = sessionStorage.getItem(SESSION_VIEW_AUTH) === '1'; } catch (e) {}
+      if (isViewAuthed) {
+        unlockView();
+      } else {
+        setTimeout(() => $('viewPassInput')?.focus(), 100);
+      }
     })();
   </script>
 </body>
