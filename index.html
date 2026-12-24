@@ -295,6 +295,19 @@
     .type-ライブ { background: #e0e7ff; color: #3730a3; }
     .type-撮影会 { background: #fce7f3; color: #9d174d; }
     .type-デート特典 { background: #ffedd5; color: #9a3412; }
+    .local-only-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      font-size: 10px;
+      font-weight: 800;
+      background: #f1f5f9;
+      color: #475569;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 2px 7px;
+      margin-left: 4px;
+    }
     .type-オフ会 { background: #dcfce7; color: #166534; }
     .type-ゲスト出勤 { background: #fef9c3; color: #854d0e; }
 
@@ -1171,6 +1184,7 @@
       const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbyPzD64cNKgATcNzHuBamhi20Z43fCw6h0T65zLzbezfu9eR4zdb5J0XkvfTZnrTEWP4w/exec';
       const STORAGE_KEY_EVENTS = 'oshi_sched_events_v3';
       const STORAGE_KEY_PRIVATE = 'oshi_sched_private_v3';
+      const STORAGE_KEY_LOCAL_EVENTS = 'oshi_sched_local_events_v1';
       const STORAGE_KEY_API = 'oshi_sched_gemini_key';
       const STORAGE_KEY_GAS = 'oshi_sched_gas_url';
 
@@ -1187,6 +1201,19 @@
 
       // --- State ---
       let events = [];
+      let localEvents = [];
+
+      function isLocalOnlyEvent(ev) {
+        return (ev && ev.type) === 'デート特典';
+      }
+
+      function getAllEvents() {
+        return [...events, ...localEvents];
+      }
+
+      function findEventById(id) {
+        return events.find((x) => x.id === id) || localEvents.find((x) => x.id === id) || null;
+      }
       let privateMap = {};
       let isUnlocked = false;
       let activeTab = 'upcoming';
@@ -1252,6 +1279,13 @@
           privateMap = {};
         }
         try {
+          const rawLoc = localStorage.getItem(STORAGE_KEY_LOCAL_EVENTS);
+          localEvents = rawLoc ? JSON.parse(rawLoc) : [];
+          if (!Array.isArray(localEvents)) localEvents = [];
+        } catch (e) {
+          localEvents = [];
+        }
+        try {
           const savedKey = localStorage.getItem(STORAGE_KEY_API);
           if (savedKey) $('aiApiKey').value = savedKey;
         } catch (e) {}
@@ -1287,7 +1321,7 @@
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const data = await res.json();
           if (data && data.ok && Array.isArray(data.events)) {
-            events = data.events;
+            events = data.events.filter((e) => !isLocalOnlyEvent(e));
             try { localStorage.setItem(STORAGE_KEY_EVENTS, JSON.stringify(events)); } catch (e) {}
             render();
             updateSyncBadge('☁️ 同期済');
@@ -1309,7 +1343,7 @@
           const res = await fetch(url, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ passcode: PASSCODE, events })
+            body: JSON.stringify({ passcode: PASSCODE, events: events.filter((e) => !isLocalOnlyEvent(e)) })
           });
           const data = await res.json();
           if (data && data.ok) {
@@ -1338,6 +1372,15 @@
         try {
           localStorage.setItem(STORAGE_KEY_PRIVATE, JSON.stringify(privateMap));
         } catch (e) {}
+      }
+      function saveLocalEvents() {
+        try {
+          localStorage.setItem(STORAGE_KEY_LOCAL_EVENTS, JSON.stringify(localEvents));
+          return true;
+        } catch (e) {
+          showToast('⚠️ 端末内保存に失敗しました');
+          return false;
+        }
       }
 
       function parseSlotTime(sl) {
@@ -1480,7 +1523,7 @@
         const typeVal = $('filterType').value;
         const perfVal = $('filterPerformer').value;
 
-        return events
+        return getAllEvents()
           .filter((ev) => {
             if (!ev.date) return false;
             if (activeTab === 'upcoming' && ev.date < today) return false;
@@ -1513,7 +1556,7 @@
             <div class="card-top">
               <div>
                 <span class="date-badge">📅 ${escapeHtml(ev.date)}</span>
-                ${(canBeTbd(ev.type) && ev.isTbd) ? '<span class="status-tbd">⏳ タイテ待ち</span>' : ''}
+                ${(canBeTbd(ev.type) && ev.isTbd) ? '<span class="status-tbd">⏳ タイテ待ち</span>' : ''}${isLocalOnlyEvent(ev) ? '<span class="local-only-badge">🔒 自分のみ</span>' : ''}
               </div>
               <span class="type-badge type-${escapeHtml(ev.type || 'ライブ')}">${escapeHtml(ev.type || 'ライブ')}</span>
             </div>
@@ -1576,7 +1619,7 @@
         const typeVal = $('filterType').value;
         const perfVal = $('filterPerformer').value;
 
-        return events.filter((ev) => {
+        return getAllEvents().filter((ev) => {
           if (!ev.date) return false;
           if (unboughtOnly && privateMap[ev.id]?.bought) return false;
           if (tbdOnly && !(canBeTbd(ev.type) && ev.isTbd)) return false;
@@ -1664,7 +1707,7 @@
 
       function render() {
         const main = $('mainContent');
-        const overlaps = computeOverlaps(events);
+        const overlaps = computeOverlaps(getAllEvents());
 
         if (activeView === 'calendar') {
           main.innerHTML = renderCalendarHtml(overlaps);
@@ -1838,7 +1881,7 @@
 
       function findMatchForDraft(draft) {
         if (!draft.date) return null;
-        const sameDay = events.filter((e) => e.date === draft.date);
+        const sameDay = getAllEvents().filter((e) => e.date === draft.date);
         if (!sameDay.length) return null;
         const titleLow = (draft.title || '').toLowerCase().trim();
         for (const e of sameDay) {
@@ -2009,7 +2052,7 @@
           return;
         }
         if (action === 'copy' && id) {
-          const ev = events.find((x) => x.id === id);
+          const ev = findEventById(id);
           if (ev) {
             navigator.clipboard?.writeText(formatShareText(ev))
               .then(() => showToast('📋 予定テキストをコピーしました！'))
@@ -2018,7 +2061,7 @@
           return;
         }
         if (action === 'edit' && id) {
-          const ev = events.find((x) => x.id === id);
+          const ev = findEventById(id);
           if (ev) openEventForm(ev);
           return;
         }
@@ -2172,10 +2215,29 @@
           isTbd: canBeTbd($('fType').value) ? $('fTbd').checked : false
         };
 
+        if (isLocalOnlyEvent(obj)) {
+          events = events.filter((x) => x.id !== id);
+          const lIdx = localEvents.findIndex((x) => x.id === id);
+          if (lIdx >= 0) localEvents[lIdx] = obj;
+          else localEvents.push(obj);
+          saveLocalEvents();
+          try { localStorage.setItem(STORAGE_KEY_EVENTS, JSON.stringify(events)); } catch (e) {}
+          closeModal('eventModal');
+          activeTab = obj.date < todayStr() ? 'past' : 'upcoming';
+          $('tabUpcoming').classList.toggle('active', activeTab === 'upcoming');
+          $('tabPast').classList.toggle('active', activeTab === 'past');
+          render();
+          showToast(`🔒 ${obj.date} のデート特典をこの端末のみに保存しました！`);
+          return;
+        }
+
+        localEvents = localEvents.filter((x) => x.id !== id);
+        saveLocalEvents();
         const idx = events.findIndex((x) => x.id === id);
         if (idx >= 0) events[idx] = obj;
         else events.push(obj);
 
+        saveLocalEvents();
         if (saveEvents()) {
           closeModal('eventModal');
           activeTab = obj.date < todayStr() ? 'past' : 'upcoming';
@@ -2189,8 +2251,15 @@
       $('btnDeleteEvent').addEventListener('click', () => {
         const id = $('fId').value;
         if (!id || !confirm('この予定を削除しますか？')) return;
+        const wasLocal = localEvents.some((x) => x.id === id);
+        localEvents = localEvents.filter((x) => x.id !== id);
+        saveLocalEvents();
         events = events.filter((x) => x.id !== id);
-        if (saveEvents()) {
+        if (wasLocal) {
+          closeModal('eventModal');
+          render();
+          showToast('🗑️ 端末内の予定を削除しました');
+        } else if (saveEvents()) {
           closeModal('eventModal');
           render();
           showToast('🗑️ 予定を削除しました');
@@ -2459,7 +2528,7 @@ memo (料金やドリンク代など)`;
               return;
             }
           }
-          events.push({
+          const newEv = {
             id: `ev_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
             date: d.date,
             type: d.type || 'ライブ',
@@ -2477,7 +2546,9 @@ memo (料金やドリンク代など)`;
             slots: Array.isArray(d.slots) ? d.slots : [],
             memo: d.memo || '',
             isTbd: canBeTbd(d.type) ? !(d.perfStart || d.bonusStart) : false
-          });
+          };
+          if (isLocalOnlyEvent(newEv)) localEvents.push(newEv);
+          else events.push(newEv);
         });
 
         if (saveEvents()) {
@@ -2495,12 +2566,12 @@ memo (料金やドリンク代など)`;
       });
 
       $('btnShareData').addEventListener('click', () => {
-        $('shareJsonArea').value = JSON.stringify(events, null, 2);
+        $('shareJsonArea').value = JSON.stringify(events.filter((e) => !isLocalOnlyEvent(e)), null, 2);
         openModal('shareModal');
       });
 
       $('btnExportJson').addEventListener('click', () => {
-        const text = JSON.stringify(events);
+        const text = JSON.stringify(events.filter((e) => !isLocalOnlyEvent(e)));
         $('shareJsonArea').value = text;
         navigator.clipboard?.writeText(text)
           .then(() => showToast('📋 共有データをコピーしました！'))
@@ -2511,7 +2582,7 @@ memo (料金やドリンク代など)`;
         try {
           const parsed = JSON.parse($('shareJsonArea').value);
           if (!Array.isArray(parsed)) throw new Error('配列形式ではありません');
-          events = parsed;
+          events = parsed.filter((e) => !isLocalOnlyEvent(e));
           if (saveEvents()) {
             closeModal('shareModal');
             render();
@@ -2525,7 +2596,7 @@ memo (料金やドリンク代など)`;
       // GAS Sync UI events
       $('syncBadge').addEventListener('click', () => {
         if (getGasUrl()) pullFromCloud(false);
-        else { $('shareJsonArea').value = JSON.stringify(events, null, 2); openModal('shareModal'); }
+        else { $('shareJsonArea').value = JSON.stringify(events.filter((e) => !isLocalOnlyEvent(e)), null, 2); openModal('shareModal'); }
       });
       $('btnSaveGasUrl').addEventListener('click', () => {
         const u = $('gasUrlInput').value.trim();
