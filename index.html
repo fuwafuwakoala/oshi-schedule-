@@ -471,6 +471,41 @@
       font-weight: 800;
       cursor: pointer;
     }
+
+    .going-toggle {
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      color: #64748b;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .going-toggle.going {
+      background: #e0f2fe;
+      border-color: #38bdf8;
+      color: #0369a1;
+    }
+    .tl-filter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .tl-filter-note {
+      font-size: 11px;
+      color: #475569;
+      font-weight: 700;
+    }
+
     .ticket-toggle.bought {
       background: var(--success-bg);
       border-color: #34d399;
@@ -1144,6 +1179,17 @@
         return (ev && ev.type) === 'デート特典';
       }
 
+
+      function isGoingEvent(ev) {
+        if (!ev) return false;
+        if (isLocalOnlyEvent(ev)) return true;
+        const pv = privateMap[ev.id] || {};
+        if (pv.going === true) return true;
+        if (pv.going === false) return false;
+        const hasSlots = Array.isArray(pv.selectedSlots) && pv.selectedSlots.length > 0;
+        return Boolean(pv.bought || hasSlots);
+      }
+
       function getAllEvents() {
         return [...events, ...localEvents];
       }
@@ -1155,6 +1201,7 @@
       let isUnlocked = false;
       let activeTab = 'upcoming';
       let activeView = 'list';
+      let timelineGoingOnly = true;
       let calYear = new Date().getFullYear();
       let calMonth = new Date().getMonth();
       let calSelectedDate = '';
@@ -1533,9 +1580,14 @@
             <div class="private-box">
               <div class="private-row">
                 <span class="private-label">🔒 自分だけの管理（この端末のみ）</span>
-                <button class="ticket-toggle ${pv.bought ? 'bought' : ''}" type="button" data-action="toggle-ticket" data-id="${escapeHtml(ev.id)}">
-                  ${pv.bought ? '✅ チケ購入済' : '🎫 未購入'}
-                </button>
+                <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                  <button class="going-toggle ${isGoingEvent(ev) ? 'going' : ''}" type="button" data-action="toggle-going" data-id="${escapeHtml(ev.id)}">
+                    ${isGoingEvent(ev) ? '🎯 行く予定' : '検討中'}
+                  </button>
+                  <button class="ticket-toggle ${pv.bought ? 'bought' : ''}" type="button" data-action="toggle-ticket" data-id="${escapeHtml(ev.id)}">
+                    ${pv.bought ? '✅ チケ購入済' : '🎫 未購入'}
+                  </button>
+                </div>
               </div>
               <input class="private-memo-input" type="text" placeholder="自分だけメモ（整理番号・予約枠など）" value="${escapeHtml(pv.memo || '')}" data-action="private-memo" data-id="${escapeHtml(ev.id)}" />
             </div>
@@ -1665,7 +1717,27 @@
         }
 
         if (activeView === 'timeline') {
-          main.innerHTML = renderTimelineHtml(list, overlaps);
+          const tlList = timelineGoingOnly ? list.filter((ev) => isGoingEvent(ev)) : list;
+          const barHtml = `
+            <div class="tl-filter-bar">
+              <div class="seg-tabs">
+                <button class="seg-btn ${timelineGoingOnly ? 'active' : ''}" type="button" data-action="tl-going-only">🎯 行く現場のみ（${list.filter((ev) => isGoingEvent(ev)).length}件）</button>
+                <button class="seg-btn ${!timelineGoingOnly ? 'active' : ''}" type="button" data-action="tl-all">全部表示（${list.length}件）</button>
+              </div>
+              <span class="tl-filter-note">${timelineGoingOnly ? '※この端末の「行く予定」のみ表示中' : '※全現場を表示中'}</span>
+            </div>`;
+          if (!tlList.length) {
+            main.innerHTML = barHtml + `
+              <div class="empty-box">
+                <div style="font-size:28px;margin-bottom:6px;">🎯</div>
+                <strong>縦タイテに表示する「行く現場」がまだありません</strong>
+                <div style="margin-top:6px;font-size:12px;">
+                  リストのカードで「🎯 行く予定」を押すか、「全部表示」に切り替えてください。
+                </div>
+              </div>`;
+            return;
+          }
+          main.innerHTML = barHtml + renderTimelineHtml(tlList, overlaps);
           return;
         }
 
@@ -1979,6 +2051,25 @@
             savePrivate();
             render();
           }
+          return;
+        }
+        if (action === 'tl-going-only') {
+          timelineGoingOnly = true;
+          render();
+          return;
+        }
+        if (action === 'tl-all') {
+          timelineGoingOnly = false;
+          render();
+          return;
+        }
+        if (action === 'toggle-going' && id) {
+          privateMap[id] = privateMap[id] || { bought: false, memo: '' };
+          const curGoing = isGoingEvent(findEventById(id));
+          privateMap[id].going = !curGoing;
+          savePrivate();
+          render();
+          showToast(!curGoing ? '🎯 縦タイテの「行く現場」に追加しました' : '縦タイテの「行く現場」から外しました');
           return;
         }
         if (action === 'toggle-ticket' && id) {
