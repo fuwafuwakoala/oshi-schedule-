@@ -1,0 +1,2484 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>推し現場スケジュール</title>
+  <style>
+    :root {
+      --bg-grad: linear-gradient(160deg, #e0f4ff 0%, #f0f9ff 45%, #e6eeff 100%);
+      --card-bg: rgba(255, 255, 255, 0.94);
+      --primary: #3b82f6;
+      --primary-soft: #bae6fd;
+      --primary-deep: #1d4ed8;
+      --accent: #0ea5e9;
+      --text: #1e293b;
+      --text-sub: #64748b;
+      --border: #cfe8ff;
+      --danger: #ef4444;
+      --danger-bg: #fef2f2;
+      --warn: #d97706;
+      --warn-bg: #fffbeb;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --radius: 18px;
+      --shadow: 0 6px 20px rgba(59, 130, 246, 0.10);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      padding: 0 0 80px;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
+      background: var(--bg-grad);
+      background-attachment: fixed;
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .app-wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 12px 12px 32px;
+    }
+
+    /* Header */
+    .header-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+      position: sticky;
+      top: 8px;
+      z-index: 40;
+      backdrop-filter: blur(8px);
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #7dd3fc 0%, #60a5fa 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      color: #fff;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(59, 130, 246, 0.25);
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #0f3a6e;
+      margin: 0;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: #0284c7;
+      margin: 2px 0 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+    }
+
+    .lock-btn {
+      border: 1.5px solid #bfdbfe;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+      transition: transform 0.1s;
+    }
+
+    .lock-btn:active { transform: scale(0.96); }
+    .lock-btn.unlocked {
+      background: linear-gradient(135deg, #3b82f6, #0ea5e9);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    /* Tabs & Controls */
+    .controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .seg-tabs {
+      display: inline-flex;
+      background: #e0f2fe;
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: #0369a1;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: #fff;
+      color: #1d4ed8;
+      box-shadow: 0 2px 6px rgba(14, 165, 233, 0.2);
+    }
+
+    .chip-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 8px 0 2px;
+      scrollbar-width: none;
+    }
+    .chip-row::-webkit-scrollbar { display: none; }
+
+    .filter-chip {
+      border: 1px solid #bae6fd;
+      background: #fff;
+      color: #334155;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .filter-chip.active {
+      background: #dbeafe;
+      border-color: #3b82f6;
+      color: #1e40af;
+    }
+
+    /* Edit Toolbar */
+    .edit-bar {
+      display: none;
+      background: #eff6ff;
+      border: 1.5px dashed #93c5fd;
+      border-radius: 16px;
+      padding: 10px;
+      margin-bottom: 12px;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .edit-bar.show { display: flex; }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 9px 13px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: linear-gradient(135deg, #38bdf8, #3b82f6);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(59, 130, 246, 0.25);
+    }
+    .btn-soft {
+      background: #fff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+    }
+    .btn-danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+    }
+    .btn-sm { padding: 6px 10px; font-size: 11px; border-radius: 10px; }
+
+    /* Cards */
+    .event-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+    .event-card.overlap {
+      border-color: #f59e0b;
+      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.16);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .date-badge {
+      font-size: 13px;
+      font-weight: 800;
+      color: #0369a1;
+      background: #e0f2fe;
+      padding: 3px 9px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .type-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #475569;
+    }
+    .type-ライブ { background: #e0e7ff; color: #3730a3; }
+    .type-撮影会 { background: #fce7f3; color: #9d174d; }
+    .type-デート特典 { background: #ffedd5; color: #9a3412; }
+    .type-オフ会 { background: #dcfce7; color: #166534; }
+    .type-ゲスト出勤 { background: #fef9c3; color: #854d0e; }
+
+    .status-tbd {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #fef3c7;
+      color: #b45309;
+      border: 1px solid #fde68a;
+      border-radius: 999px;
+      padding: 2px 8px;
+      margin-left: 4px;
+    }
+
+    .overlap-banner {
+      background: var(--warn-bg);
+      border: 1px solid #fcd34d;
+      color: #92400e;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      margin: 6px 0;
+    }
+
+    .event-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #0f172a;
+      margin: 6px 0;
+      line-height: 1.35;
+    }
+
+    .performer-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin: 6px 0 8px;
+    }
+    .p-tag {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      line-height: 1.2;
+    }
+
+    .info-grid {
+      display: grid;
+      gap: 4px;
+      font-size: 13px;
+      margin-bottom: 8px;
+      background: #f8fbff;
+      border: 1px solid #e0f2fe;
+      border-radius: 12px;
+      padding: 9px 11px;
+    }
+    .info-row {
+      display: flex;
+      gap: 8px;
+      align-items: baseline;
+      line-height: 1.45;
+    }
+    .info-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #0284c7;
+      min-width: 56px;
+      flex-shrink: 0;
+    }
+    .info-val {
+      color: #1e293b;
+      word-break: break-word;
+    }
+    .map-link {
+      color: #2563eb;
+      text-decoration: underline;
+      font-weight: 600;
+    }
+
+    .memo-box {
+      font-size: 12px;
+      color: #475569;
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 7px 10px;
+      margin-bottom: 8px;
+      white-space: pre-wrap;
+      border: 1px solid #e2e8f0;
+    }
+
+
+    /* Photo-shoot slot selection (device-only) */
+    .slot-box {
+      background: #f8fbff;
+      border: 1px solid #bae6fd;
+      border-radius: 12px;
+      padding: 8px 10px;
+      margin: 8px 0;
+    }
+    .slot-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: #0369a1;
+      margin-bottom: 6px;
+    }
+    .slot-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .slot-chip {
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      color: #334155;
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .slot-chip.selected {
+      background: #dbeafe;
+      border-color: #2563eb;
+      color: #1e40af;
+    }
+
+    /* Private section (Device only) */
+    .private-box {
+      background: #f0f9ff;
+      border: 1px dashed #7dd3fc;
+      border-radius: 12px;
+      padding: 8px 10px;
+      margin: 8px 0;
+    }
+    .private-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .private-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #0369a1;
+    }
+    .ticket-toggle {
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      color: #64748b;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .ticket-toggle.bought {
+      background: var(--success-bg);
+      border-color: #34d399;
+      color: var(--success);
+    }
+    .private-memo-input {
+      width: 100%;
+      border: 1px solid #bae6fd;
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 12px;
+      background: #fff;
+      color: var(--text);
+      font-family: inherit;
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    /* Vertical Timeline (Performance & Bonus only) */
+    .timeline-day {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .tl-header {
+      font-size: 14px;
+      font-weight: 800;
+      color: #0f3a6e;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .tl-canvas {
+      position: relative;
+      margin-left: 46px;
+      border-left: 2px solid #bae6fd;
+    }
+    .tl-hour-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      border-top: 1px dashed #e0f2fe;
+    }
+    .tl-hour-label {
+      position: absolute;
+      left: -46px;
+      top: -8px;
+      width: 40px;
+      text-align: right;
+      font-size: 10px;
+      font-weight: 700;
+      color: #64748b;
+    }
+    .tl-block {
+      position: absolute;
+      border-radius: 10px;
+      padding: 4px 7px;
+      font-size: 11px;
+      overflow: hidden;
+      border: 1.5px solid #38bdf8;
+      background: #e0f2fe;
+      color: #0f172a;
+      box-shadow: 0 2px 6px rgba(14, 165, 233, 0.12);
+    }
+    .tl-block.bonus {
+      background: #fdf2f8;
+      border-color: #f472b6;
+    }
+    .tl-block.overlap-b {
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25);
+    }
+    .tl-block-title {
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.2;
+    }
+    .tl-block-time {
+      font-size: 10px;
+      font-weight: 700;
+      color: #334155;
+    }
+    .tl-tbd-list {
+      margin-top: 12px;
+      padding-top: 8px;
+      border-top: 1px dashed #bae6fd;
+      font-size: 12px;
+    }
+
+
+    /* Monthly Calendar View */
+    .cal-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .cal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+    .cal-month-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #0f3a6e;
+    }
+    .cal-nav-btn {
+      border: 1px solid #bfdbfe;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border-radius: 10px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+    .cal-dow {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: #64748b;
+      padding: 4px 0;
+    }
+    .cal-dow.sun { color: #e11d48; }
+    .cal-dow.sat { color: #2563eb; }
+    .cal-cell {
+      min-height: 54px;
+      border: 1px solid #e0f2fe;
+      border-radius: 10px;
+      background: #f8fbff;
+      padding: 4px 3px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      transition: background 0.1s;
+    }
+    .cal-cell.empty {
+      background: transparent;
+      border-color: transparent;
+      cursor: default;
+    }
+    .cal-cell.today {
+      border-color: #38bdf8;
+      background: #e0f2fe;
+    }
+    .cal-cell.selected {
+      border: 2px solid #2563eb;
+      background: #dbeafe;
+    }
+    .cal-cell.has-ev {
+      background: #fff;
+      border-color: #bae6fd;
+    }
+    .cal-day-num {
+      font-size: 12px;
+      font-weight: 800;
+      color: #1e293b;
+      line-height: 1.1;
+    }
+    .cal-cell.sun .cal-day-num { color: #e11d48; }
+    .cal-cell.sat .cal-day-num { color: #2563eb; }
+    .cal-dots {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 2px;
+      max-width: 100%;
+    }
+    .cal-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      border: 1px solid rgba(0,0,0,0.12);
+    }
+    .cal-count {
+      font-size: 9px;
+      font-weight: 800;
+      color: #0369a1;
+      background: #e0f2fe;
+      border-radius: 999px;
+      padding: 0 4px;
+      line-height: 1.3;
+    }
+    .cal-detail-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #0369a1;
+      margin: 10px 4px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+
+    .tl-block.slot {
+      background: #e0f2fe;
+      border-color: #0284c7;
+    }
+    .split-btn {
+      width: 100%;
+      margin: 6px 0 8px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1.5px dashed #60a5fa;
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Empty state */
+    .empty-box {
+      background: var(--card-bg);
+      border: 1.5px dashed #bae6fd;
+      border-radius: var(--radius);
+      padding: 32px 16px;
+      text-align: center;
+      color: #475569;
+      font-size: 13px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 100;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+    .modal-backdrop.open { display: flex; }
+    @media (min-width: 640px) {
+      .modal-backdrop { align-items: center; }
+    }
+    .modal-sheet {
+      background: #fff;
+      width: 100%;
+      max-width: 560px;
+      max-height: 88vh;
+      overflow-y: auto;
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+    }
+    .modal-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #0f3a6e;
+      margin: 0 0 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .close-x {
+      border: none;
+      background: #f1f5f9;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .form-group { margin-bottom: 10px; }
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #0369a1;
+      margin-bottom: 4px;
+    }
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 14px;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+    .form-input.invalid {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+    }
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .performer-checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .p-check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      background: #fff;
+    }
+
+    /* Candidate card in AI modal */
+    .cand-card {
+      border: 1.5px solid #bae6fd;
+      background: #f8fbff;
+      border-radius: 14px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .match-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 800;
+      background: #dbeafe;
+      color: #1e40af;
+      border-radius: 8px;
+      padding: 4px 8px;
+      margin-bottom: 6px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      z-index: 200;
+      transition: transform 0.25s ease;
+      max-width: 90vw;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app-wrap">
+    <!-- Header -->
+    <header class="header-card">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-icon">🎀</div>
+          <div>
+            <h1 class="brand-title">推し現場スケジュール</h1>
+            <div class="brand-sub">
+              <span>みんなで共有・現場回し管理</span>
+              <span class="mode-pill" id="syncBadge" style="cursor:pointer;" title="タップして同期設定・再読込">📱 即時表示</span>
+            </div>
+          </div>
+        </div>
+        <button class="lock-btn" id="lockBtn" type="button">🔒 閲覧中</button>
+      </div>
+
+      <div class="controls-row">
+        <div class="seg-tabs">
+          <button class="seg-btn active" id="tabUpcoming" type="button">今日以降</button>
+          <button class="seg-btn" id="tabPast" type="button">過去ログ</button>
+        </div>
+        <div class="seg-tabs">
+          <button class="seg-btn active" id="viewList" type="button">リスト</button>
+          <button class="seg-btn" id="viewTimeline" type="button">縦タイテ</button>
+          <button class="seg-btn" id="viewCalendar" type="button">カレンダー</button>
+        </div>
+      </div>
+
+      <div class="chip-row" id="filterRow">
+        <button class="filter-chip" id="chipUnbought" type="button">🎫 チケ未購入のみ</button>
+        <button class="filter-chip" id="chipTbd" type="button">⏳ タイテ待ちのみ</button>
+        <select class="filter-chip" id="filterType" aria-label="現場の種類で絞り込み">
+          <option value="">すべての種類</option>
+          <option value="ライブ">ライブ</option>
+          <option value="撮影会">撮影会</option>
+          <option value="デート特典">デート特典</option>
+          <option value="オフ会">オフ会</option>
+          <option value="ゲスト出勤">ゲスト出勤</option>
+        </select>
+        <select class="filter-chip" id="filterPerformer" aria-label="出演者で絞り込み">
+          <option value="">すべての出演者</option>
+        </select>
+      </div>
+    </header>
+
+    <!-- Edit Mode Bar -->
+    <div class="edit-bar" id="editBar">
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="btn btn-primary" id="btnAddEvent" type="button">＋ 予定を手入力</button>
+        <button class="btn btn-soft" id="btnAiImport" type="button">🖼️ 画像から取込</button>
+        <button class="btn btn-soft" id="btnTextImport" type="button">📝 テキスト取込</button>
+      </div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="btn btn-soft btn-sm" id="btnShareData" type="button">📤 共有データ</button>
+        <button class="btn btn-soft btn-sm" id="btnLockExit" type="button">編集終了</button>
+      </div>
+    </div>
+
+    <!-- Main Container -->
+    <main id="mainContent"></main>
+  </div>
+
+  <!-- Passcode Modal -->
+  <div class="modal-backdrop" id="passModal">
+    <div class="modal-sheet">
+      <div class="modal-title">
+        <span>🔑 編集モードの解除</span>
+        <button class="close-x" type="button" data-close="passModal">×</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="passInput">合言葉を入力してください</label>
+        <input class="form-input" id="passInput" type="password" placeholder="合言葉を入力" autocomplete="off" />
+      </div>
+      <button class="btn btn-primary" id="btnUnlockSubmit" type="button" style="width:100%;">解除する</button>
+    </div>
+  </div>
+
+  <!-- Event Form Modal -->
+  <div class="modal-backdrop" id="eventModal">
+    <div class="modal-sheet">
+      <div class="modal-title">
+        <span id="eventModalTitle">予定の登録</span>
+        <button class="close-x" type="button" data-close="eventModal">×</button>
+      </div>
+      <form id="eventForm">
+        <input type="hidden" id="fId" />
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="fDate">日付 *</label>
+            <input class="form-input" id="fDate" type="date" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="fType">現場の種類</label>
+            <select class="form-select" id="fType">
+              <option value="ライブ">ライブ</option>
+              <option value="撮影会">撮影会</option>
+              <option value="デート特典">デート特典</option>
+              <option value="オフ会">オフ会</option>
+              <option value="ゲスト出勤">ゲスト出勤</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="fTitle">イベント名 *</label>
+          <input class="form-input" id="fTitle" type="text" placeholder="例：〇〇ライブ" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">出演者（複数選択可）</label>
+          <div class="performer-checks" id="fPerformerChecks"></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="fCustomPerformers">その他の出演者（カンマ区切り）</label>
+          <input class="form-input" id="fCustomPerformers" type="text" placeholder="例：グループA, 〇〇ちゃん" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="fVenue">会場名</label>
+          <input class="form-input" id="fVenue" type="text" placeholder="例：天神シャングリラ" />
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="fOpen">OPEN</label>
+            <input class="form-input" id="fOpen" type="time" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="fStart">START</label>
+            <input class="form-input" id="fStart" type="time" />
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="fPerfStart">出番・実施 開始</label>
+            <input class="form-input" id="fPerfStart" type="time" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="fPerfEnd">出番・実施 終了</label>
+            <input class="form-input" id="fPerfEnd" type="time" />
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="fBonusStart">特典会 開始</label>
+            <input class="form-input" id="fBonusStart" type="time" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="fBonusEnd">特典会 終了</label>
+            <input class="form-input" id="fBonusEnd" type="time" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="fBonusNote">特典会メモ（並行／終演後／ブース等）</label>
+          <input class="form-input" id="fBonusNote" type="text" placeholder="例：並行物販 ブースC" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="fTicketUrl">チケットサイトURL</label>
+          <input class="form-input" id="fTicketUrl" type="url" placeholder="https://..." />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="fSlots">撮影会枠（1行に1枠：例 ① 14:00-14:20）</label>
+          <textarea class="form-textarea" id="fSlots" rows="4" placeholder="① 14:00-14:20&#10;② 14:30-14:50&#10;③ 15:00-15:20"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="fMemo">自由メモ（料金・ド代・撮影可否等）</label>
+          <textarea class="form-textarea" id="fMemo" rows="2" placeholder="前方¥5000 / 一般¥2000 (+1D)"></textarea>
+        </div>
+        <div class="form-group" id="fTbdGroup">
+          <label style="display:flex; align-items:center; gap:6px; font-size:13px; font-weight:700; cursor:pointer;">
+            <input type="checkbox" id="fTbd" /> ⏳ タイテ待ち／仮予定として登録する（ライブのみ）
+          </label>
+        </div>
+        <div style="display:flex; gap:8px; margin-top:12px;">
+          <button class="btn btn-primary" type="submit" style="flex:1;">保存する</button>
+          <button class="btn btn-danger hidden" id="btnDeleteEvent" type="button">削除</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Image Import Modal (No Thumbnail Saved!) -->
+  <div class="modal-backdrop" id="aiModal">
+    <div class="modal-sheet">
+      <div class="modal-title">
+        <span>🖼️ 画像からスケジュール取込</span>
+        <button class="close-x" type="button" data-close="aiModal">×</button>
+      </div>
+      <p style="font-size:12px; color:#475569; margin:0 0 10px;">
+        サムネイル画像は保存せず、<strong>文字情報だけを軽量登録</strong>します。<br />
+        ※外部環境で自動解析を使う場合はGemini APIキーを設定できます。
+      </p>
+      <div class="form-group">
+        <label class="form-label" for="aiApiKey">Gemini APIキー（任意・端末のみ保存）</label>
+        <input class="form-input" id="aiApiKey" type="password" placeholder="AIza...（画像自動解析を使う場合）" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="aiFileInput">フライヤー・タイムテーブル画像を選択</label>
+        <input class="form-input" id="aiFileInput" type="file" accept="image/*" />
+      </div>
+      <button class="btn btn-primary" id="btnRunAiParse" type="button" style="width:100%;">画像を読み取る</button>
+      <div id="aiStatus" style="font-size:12px; margin-top:8px; font-weight:700;"></div>
+      <div id="aiCandidates" style="margin-top:12px;"></div>
+      <button class="btn btn-primary hidden" id="btnApplyCandidates" type="button" style="width:100%; margin-top:8px;">この内容で登録／更新する</button>
+    </div>
+  </div>
+
+
+  <!-- Text Import Modal (Bulk / TimeTree copy-paste) -->
+  <div class="modal-backdrop" id="textImportModal">
+    <div class="modal-sheet">
+      <div class="modal-title">
+        <span>📝 テキストから一括取込</span>
+        <button class="close-x" type="button" data-close="textImportModal">×</button>
+      </div>
+      <p style="font-size:12px; color:#475569; margin:0 0 10px;">
+        TimeTreeやX（Twitter）などからコピーした予定テキストをそのまま貼り付けて解析できます。<br />
+        ※複数日の予定が入っていても自動で候補に分けます。
+      </p>
+      <div class="form-group">
+        <label class="form-label" for="textImportArea">予定テキストを貼り付け</label>
+        <textarea class="form-textarea" id="textImportArea" rows="6" placeholder="例：&#10;12/27(日) IDOL CHRISTMAS DAY2&#10;会場：天神シャングリラ&#10;OPEN 11:00 / START 11:30&#10;出演：義澄牙-GIZGA-, ExciteOneSelf"></textarea>
+      </div>
+      <button class="btn btn-primary" id="btnRunTextParse" type="button" style="width:100%;">テキストを読み取る</button>
+      <div id="textImportStatus" style="font-size:12px; margin-top:8px; font-weight:700;"></div>
+    </div>
+  </div>
+
+  <!-- Share / Backup Data Modal -->
+  <div class="modal-backdrop" id="shareModal">
+    <div class="modal-sheet">
+      <div class="modal-title">
+        <span>📤 共有データ（書き出し・読み込み）</span>
+        <button class="close-x" type="button" data-close="shareModal">×</button>
+      </div>
+      <p style="font-size:12px; color:#475569; margin:0 0 8px;">
+        友達と予定データをやり取りするときに使えます。自分だけの「チケ購入済」や「自分だけメモ」は書き出しに含まれません。
+      </p>
+      <div class="form-group">
+        <textarea class="form-textarea" id="shareJsonArea" rows="6" placeholder="ここにJSONデータが表示されます／貼り付けて読み込みます"></textarea>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+        <button class="btn btn-primary" id="btnExportJson" type="button">書き出し（コピー）</button>
+        <button class="btn btn-soft" id="btnImportJson" type="button">貼り付けたデータを読み込む</button>
+      </div>
+      <hr style="border:none; border-top:1px dashed #bae6fd; margin:12px 0;" />
+      <div class="form-group">
+        <label class="form-label" for="gasUrlInput">☁️ スプレッドシート自動同期（Apps Script ウェブアプリURL）</label>
+        <input class="form-input" id="gasUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+        <div style="font-size:11px; color:#64748b; margin-top:4px;">
+          設定すると、アプリを開いたときに自動で最新予定を読み込み、編集・保存時にスプレッドシートへ自動送信します。
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-primary" id="btnSaveGasUrl" type="button">URLを保存して同期</button>
+        <button class="btn btn-soft" id="btnSyncNow" type="button">🔄 今すぐ最新を取得</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // --- Constants ---
+      const PASSCODE = 'gizga';
+      const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbyPzD64cNKgATcNzHuBamhi20Z43fCw6h0T65zLzbezfu9eR4zdb5J0XkvfTZnrTEWP4w/exec';
+      const STORAGE_KEY_EVENTS = 'oshi_sched_events_v3';
+      const STORAGE_KEY_PRIVATE = 'oshi_sched_private_v3';
+      const STORAGE_KEY_API = 'oshi_sched_gemini_key';
+      const STORAGE_KEY_GAS = 'oshi_sched_gas_url';
+
+      const PERFORMER_COLORS = {
+        '義澄牙-GIZGA-': { bg: '#ede9fe', fg: '#5b21b6', border: '#c4b5fd' },
+        'ExciteOneSelf': { bg: '#ecfccb', fg: '#3f6212', border: '#bef264' },
+        'YURA':          { bg: '#e0f2fe', fg: '#0369a1', border: '#7dd3fc' },
+        'HIMEKA':        { bg: '#fee2e2', fg: '#991b1b', border: '#fca5a5' },
+        'WASABI':        { bg: '#dcfce7', fg: '#166534', border: '#86efac' },
+        '常ねぎ':        { bg: '#dbeafe', fg: '#1e40af', border: '#93c5fd' },
+        '暴動=スイ猫':   { bg: '#ffffff', fg: '#1e293b', border: '#94a3b8' }
+      };
+      const PRESET_PERFORMERS = Object.keys(PERFORMER_COLORS);
+
+      // --- State ---
+      let events = [];
+      let privateMap = {};
+      let isUnlocked = false;
+      let activeTab = 'upcoming';
+      let activeView = 'list';
+      let calYear = new Date().getFullYear();
+      let calMonth = new Date().getMonth();
+      let calSelectedDate = '';
+      let aiDrafts = [];
+
+      // --- Helpers ---
+      const $ = (id) => document.getElementById(id);
+
+      function todayStr() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function toMin(t) {
+        if (!t || !/^\d{1,2}:\d{2}$/.test(t)) return null;
+        const [h, m] = t.split(':').map(Number);
+        return h * 60 + m;
+      }
+
+      function minToStr(m) {
+        const hh = Math.floor(m / 60);
+        const mm = m % 60;
+        return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = $('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+      }
+
+      function safeLoadStorage() {
+        try {
+          const rawEv = localStorage.getItem(STORAGE_KEY_EVENTS);
+          events = rawEv ? JSON.parse(rawEv) : [];
+          if (!Array.isArray(events)) events = [];
+        } catch (e) {
+          events = [];
+        }
+        try {
+          const rawPr = localStorage.getItem(STORAGE_KEY_PRIVATE);
+          privateMap = rawPr ? JSON.parse(rawPr) : {};
+          if (!privateMap || typeof privateMap !== 'object') privateMap = {};
+        } catch (e) {
+          privateMap = {};
+        }
+        try {
+          const savedKey = localStorage.getItem(STORAGE_KEY_API);
+          if (savedKey) $('aiApiKey').value = savedKey;
+        } catch (e) {}
+        try {
+          const savedGas = (localStorage.getItem(STORAGE_KEY_GAS) || '').trim() || DEFAULT_GAS_URL.trim();
+          if (savedGas) $('gasUrlInput').value = savedGas;
+        } catch (e) {}
+      }
+
+      function getGasUrl() {
+        try {
+          const saved = (localStorage.getItem(STORAGE_KEY_GAS) || '').trim();
+          return saved || DEFAULT_GAS_URL.trim();
+        } catch (e) {
+          return DEFAULT_GAS_URL.trim();
+        }
+      }
+
+      function updateSyncBadge(text) {
+        const el = $('syncBadge');
+        if (el) el.textContent = text;
+      }
+
+      async function pullFromCloud(silent = false) {
+        const url = getGasUrl();
+        if (!url) {
+          updateSyncBadge('📱 端末のみ');
+          return;
+        }
+        updateSyncBadge('🔄 同期中...');
+        try {
+          const res = await fetch(url, { method: 'GET', cache: 'no-store' });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          if (data && data.ok && Array.isArray(data.events)) {
+            events = data.events;
+            try { localStorage.setItem(STORAGE_KEY_EVENTS, JSON.stringify(events)); } catch (e) {}
+            render();
+            updateSyncBadge('☁️ 同期済');
+            if (!silent) showToast(`☁️ 最新予定（${events.length}件）を読み込みました！`);
+          } else {
+            throw new Error(data?.error || '形式エラー');
+          }
+        } catch (err) {
+          updateSyncBadge('⚠️ 同期エラー');
+          if (!silent) showToast(`⚠️ 自動取得に失敗: ${err.message}`);
+        }
+      }
+
+      async function pushToCloud() {
+        const url = getGasUrl();
+        if (!url) return;
+        updateSyncBadge('☁️ 送信中...');
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ passcode: PASSCODE, events })
+          });
+          const data = await res.json();
+          if (data && data.ok) {
+            updateSyncBadge('☁️ 同期済');
+          } else {
+            throw new Error(data?.error || '保存拒否');
+          }
+        } catch (err) {
+          updateSyncBadge('⚠️ 送信エラー');
+          showToast(`⚠️ クラウド保存失敗: ${err.message}`);
+        }
+      }
+
+      function saveEvents() {
+        try {
+          localStorage.setItem(STORAGE_KEY_EVENTS, JSON.stringify(events));
+          pushToCloud();
+          return true;
+        } catch (e) {
+          showToast('⚠️ 保存容量が足りません（保存失敗）');
+          return false;
+        }
+      }
+
+      function savePrivate() {
+        try {
+          localStorage.setItem(STORAGE_KEY_PRIVATE, JSON.stringify(privateMap));
+        } catch (e) {}
+      }
+
+      function parseSlotTime(sl) {
+        if (!sl) return null;
+        const m = String(sl).match(/(\d{1,2}:\d{2})\s*[-〜~]\s*(\d{1,2}:\d{2})/);
+        if (!m) return null;
+        const s = toMin(m[1]);
+        const e = toMin(m[2]);
+        if (s === null || e === null) return null;
+        return { start: s, end: Math.max(e, s + 10) };
+      }
+
+      function normalizePerformerName(name) {
+        const raw = String(name || '').trim();
+        const low = raw.toLowerCase();
+        if (low.includes('ゆら') || low === 'yura') return 'YURA';
+        if (low.includes('すい') || low.includes('スイ猫')) return '暴動=スイ猫';
+        if (low.includes('ひめか') || low === 'himeka') return 'HIMEKA';
+        if (low.includes('わさび') || low === 'wasabi') return 'WASABI';
+        if (low.includes('ねぎ')) return '常ねぎ';
+        if (low.includes('gizga') || raw.includes('義澄牙')) return '義澄牙-GIZGA-';
+        if (low.includes('excite')) return 'ExciteOneSelf';
+        return raw;
+      }
+
+      function canBeTbd(type) {
+        return (type || 'ライブ') === 'ライブ';
+      }
+
+      function getEventRange(ev) {
+        const starts = [];
+        const ends = [];
+        const ps = toMin(ev.perfStart);
+        const pe = toMin(ev.perfEnd);
+        const bs = toMin(ev.bonusStart);
+        const be = toMin(ev.bonusEnd);
+        if (ps !== null) starts.push(ps);
+        if (bs !== null) starts.push(bs);
+        if (pe !== null) ends.push(pe);
+        else if (ps !== null) ends.push(ps + 20);
+        if (be !== null) ends.push(be);
+        else if (bs !== null) ends.push(bs + 60);
+        if (!starts.length || !ends.length) return null;
+        return { start: Math.min(...starts), end: Math.max(...ends) };
+      }
+
+      function computeOverlaps(list) {
+        const map = {};
+        const byDate = {};
+        list.forEach((ev) => {
+          if (!ev.date) return;
+          (byDate[ev.date] ||= []).push(ev);
+        });
+        Object.values(byDate).forEach((arr) => {
+          for (let i = 0; i < arr.length; i++) {
+            const r1 = getEventRange(arr[i]);
+            if (!r1) continue;
+            for (let j = i + 1; j < arr.length; j++) {
+              const r2 = getEventRange(arr[j]);
+              if (!r2) continue;
+              if (r1.start < r2.end && r2.start < r1.end) {
+                (map[arr[i].id] ||= []).push(arr[j].title);
+                (map[arr[j].id] ||= []).push(arr[i].title);
+              }
+            }
+          }
+        });
+        return map;
+      }
+
+      function formatShareText(ev) {
+        const lines = [
+          `【${ev.type || '現場'}】${ev.title}`,
+          `📅 ${ev.date}${(canBeTbd(ev.type) && ev.isTbd) ? '（⏳タイテ待ち）' : ''}`
+        ];
+        if (ev.performers?.length) lines.push(`🎤 ${ev.performers.join(' / ')}`);
+        if (ev.venue) lines.push(`📍 ${ev.venue}`);
+        if (ev.openTime || ev.startTime) {
+          lines.push(`⏰ OPEN ${ev.openTime || '--:--'} / START ${ev.startTime || '--:--'}`);
+        }
+        if (ev.perfStart || ev.perfEnd) {
+          lines.push(`🎶 出番 ${ev.perfStart || '--:--'}〜${ev.perfEnd || '--:--'}`);
+        }
+        if (ev.bonusStart || ev.bonusEnd || ev.bonusNote) {
+          lines.push(`📸 特典会 ${ev.bonusStart || '--:--'}〜${ev.bonusEnd || '--:--'} ${ev.bonusNote || ''}`.trim());
+        }
+        if (ev.ticketUrl) lines.push(`🎫 ${ev.ticketUrl}`);
+        const pvCopy = privateMap[ev.id];
+        if (pvCopy?.selectedSlots?.length) lines.push(`📸 参加枠: ${pvCopy.selectedSlots.join(', ')}`);
+        if (ev.memo) lines.push(`📝 ${ev.memo}`);
+        return lines.join('\n');
+      }
+
+      function buildGoogleCalUrl(ev) {
+        const title = encodeURIComponent(`[${ev.type || '現場'}] ${ev.title}`);
+        const dateClean = (ev.date || todayStr()).replace(/-/g, '');
+        const r = getEventRange(ev);
+        let dates;
+        if (r) {
+          const s = minToStr(r.start).replace(':', '') + '00';
+          const e = minToStr(r.end).replace(':', '') + '00';
+          dates = `${dateClean}T${s}/${dateClean}T${e}`;
+        } else {
+          dates = `${dateClean}/${dateClean}`;
+        }
+        const details = encodeURIComponent(formatShareText(ev));
+        const location = encodeURIComponent(ev.venue || '');
+        return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${dates}&details=${details}&location=${location}`;
+      }
+
+      function renderPerformerBadge(name) {
+        const c = PERFORMER_COLORS[name] || { bg: '#f1f5f9', fg: '#334155', border: '#cbd5e1' };
+        return `<span class="p-tag" style="background:${c.bg};color:${c.fg};border:1.5px solid ${c.border};">${escapeHtml(name)}</span>`;
+      }
+
+      function initPerformerUi() {
+        const sel = $('filterPerformer');
+        PRESET_PERFORMERS.forEach((p) => {
+          const opt = document.createElement('option');
+          opt.value = p;
+          opt.textContent = p;
+          sel.appendChild(opt);
+        });
+
+        const checks = $('fPerformerChecks');
+        checks.innerHTML = PRESET_PERFORMERS.map((p) => {
+          const c = PERFORMER_COLORS[p];
+          return `
+            <label class="p-check-label" style="background:${c.bg};color:${c.fg};border-color:${c.border};">
+              <input type="checkbox" name="perfCheck" value="${escapeHtml(p)}" /> ${escapeHtml(p)}
+            </label>
+          `;
+        }).join('');
+      }
+
+      function getFilteredEvents() {
+        const today = todayStr();
+        const unboughtOnly = $('chipUnbought').classList.contains('active');
+        const tbdOnly = $('chipTbd').classList.contains('active');
+        const typeVal = $('filterType').value;
+        const perfVal = $('filterPerformer').value;
+
+        return events
+          .filter((ev) => {
+            if (!ev.date) return false;
+            if (activeTab === 'upcoming' && ev.date < today) return false;
+            if (activeTab === 'past' && ev.date >= today) return false;
+            if (unboughtOnly && privateMap[ev.id]?.bought) return false;
+            if (tbdOnly && !(canBeTbd(ev.type) && ev.isTbd)) return false;
+            if (typeVal && ev.type !== typeVal) return false;
+            if (perfVal && !(ev.performers || []).includes(perfVal)) return false;
+            return true;
+          })
+          .sort((a, b) => {
+            if (a.date !== b.date) {
+              return activeTab === 'past'
+                ? b.date.localeCompare(a.date)
+                : a.date.localeCompare(b.date);
+            }
+            const ra = getEventRange(a);
+            const rb = getEventRange(b);
+            return (ra ? ra.start : 9999) - (rb ? rb.start : 9999);
+          });
+      }
+
+      function renderEventCardHtml(ev, overlaps) {
+        const pv = privateMap[ev.id] || { bought: false, memo: '' };
+        const ov = overlaps[ev.id] || [];
+        const mapUrl = ev.venue ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ev.venue)}` : '';
+
+        return `
+          <article class="event-card ${ov.length ? 'overlap' : ''}">
+            <div class="card-top">
+              <div>
+                <span class="date-badge">📅 ${escapeHtml(ev.date)}</span>
+                ${(canBeTbd(ev.type) && ev.isTbd) ? '<span class="status-tbd">⏳ タイテ待ち</span>' : ''}
+              </div>
+              <span class="type-badge type-${escapeHtml(ev.type || 'ライブ')}">${escapeHtml(ev.type || 'ライブ')}</span>
+            </div>
+
+            ${ov.length ? `<div class="overlap-banner">⚠️ 時間かぶりあり：${escapeHtml([...new Set(ov)].join(' / '))}</div>` : ''}
+
+            <h2 class="event-title">${escapeHtml(ev.title)}</h2>
+
+            ${(ev.performers?.length) ? `<div class="performer-tags">${ev.performers.map(renderPerformerBadge).join('')}</div>` : ''}
+
+            <div class="info-grid">
+              ${ev.venue ? `<div class="info-row"><span class="info-label">会場</span><span class="info-val"><a class="map-link" href="${mapUrl}" target="_blank" rel="noopener">${escapeHtml(ev.venue)} ↗</a></span></div>` : ''}
+              ${(ev.openTime || ev.startTime) ? `<div class="info-row"><span class="info-label">開場/開演</span><span class="info-val">${escapeHtml(ev.openTime || '--:--')} / ${escapeHtml(ev.startTime || '--:--')}</span></div>` : ''}
+              ${(ev.perfStart || ev.perfEnd) ? `<div class="info-row"><span class="info-label">出番</span><span class="info-val"><strong>${escapeHtml(ev.perfStart || '--:--')} 〜 ${escapeHtml(ev.perfEnd || '--:--')}</strong></span></div>` : ''}
+              ${(ev.bonusStart || ev.bonusEnd || ev.bonusNote) ? `<div class="info-row"><span class="info-label">特典会</span><span class="info-val"><strong>${escapeHtml(ev.bonusStart || '--:--')} 〜 ${escapeHtml(ev.bonusEnd || '--:--')}</strong> ${escapeHtml(ev.bonusNote || '')}</span></div>` : ''}
+            </div>
+
+            ${ev.memo ? `<div class="memo-box">${escapeHtml(ev.memo)}</div>` : ''}
+
+            ${(Array.isArray(ev.slots) && ev.slots.length) ? (() => {
+              const picked = Array.isArray(pv.selectedSlots) ? pv.selectedSlots : [];
+              return `
+                <div class="slot-box">
+                  <div class="slot-head">
+                    <span>📸 参加する枠を選択（この端末のみ）</span>
+                    <span>${picked.length}枠選択中</span>
+                  </div>
+                  <div class="slot-chips">
+                    ${ev.slots.map((sl) => {
+                      const isSel = picked.includes(sl);
+                      return `<button class="slot-chip ${isSel ? 'selected' : ''}" type="button" data-action="toggle-slot" data-id="${escapeHtml(ev.id)}" data-slot="${escapeHtml(sl)}">${isSel ? '✓ ' : ''}${escapeHtml(sl)}</button>`;
+                    }).join('')}
+                  </div>
+                </div>`;
+            })() : ''}
+
+            <div class="private-box">
+              <div class="private-row">
+                <span class="private-label">🔒 自分だけの管理（この端末のみ）</span>
+                <button class="ticket-toggle ${pv.bought ? 'bought' : ''}" type="button" data-action="toggle-ticket" data-id="${escapeHtml(ev.id)}">
+                  ${pv.bought ? '✅ チケ購入済' : '🎫 未購入'}
+                </button>
+              </div>
+              <input class="private-memo-input" type="text" placeholder="自分だけメモ（整理番号・予約枠など）" value="${escapeHtml(pv.memo || '')}" data-action="private-memo" data-id="${escapeHtml(ev.id)}" />
+            </div>
+
+            <div class="card-actions">
+              ${ev.ticketUrl ? `<a class="btn btn-soft btn-sm" href="${escapeHtml(ev.ticketUrl)}" target="_blank" rel="noopener">🎫 チケURL</a>` : ''}
+              <a class="btn btn-soft btn-sm" href="${buildGoogleCalUrl(ev)}" target="_blank" rel="noopener">📆 カレンダー</a>
+              <button class="btn btn-soft btn-sm" type="button" data-action="copy" data-id="${escapeHtml(ev.id)}">📋 コピー</button>
+              ${isUnlocked ? `<button class="btn btn-primary btn-sm" type="button" data-action="edit" data-id="${escapeHtml(ev.id)}">✏️ 編集</button>` : ''}
+            </div>
+          </article>
+        `;
+      }
+
+      function getFilteredEventsForCalendar() {
+        const unboughtOnly = $('chipUnbought').classList.contains('active');
+        const tbdOnly = $('chipTbd').classList.contains('active');
+        const typeVal = $('filterType').value;
+        const perfVal = $('filterPerformer').value;
+
+        return events.filter((ev) => {
+          if (!ev.date) return false;
+          if (unboughtOnly && privateMap[ev.id]?.bought) return false;
+          if (tbdOnly && !(canBeTbd(ev.type) && ev.isTbd)) return false;
+          if (typeVal && ev.type !== typeVal) return false;
+          if (perfVal && !(ev.performers || []).includes(perfVal)) return false;
+          return true;
+        });
+      }
+
+      function renderCalendarHtml(overlaps) {
+        const list = getFilteredEventsForCalendar();
+        const byDate = {};
+        list.forEach((ev) => (byDate[ev.date] ||= []).push(ev));
+
+        const firstDay = new Date(calYear, calMonth, 1);
+        const startDow = firstDay.getDay();
+        const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+        const today = todayStr();
+
+        const dows = ['日', '月', '火', '水', '木', '金', '土']
+          .map((d, i) => `<div class="cal-dow ${i === 0 ? 'sun' : i === 6 ? 'sat' : ''}">${d}</div>`)
+          .join('');
+
+        let cells = '';
+        for (let i = 0; i < startDow; i++) {
+          cells += '<div class="cal-cell empty"></div>';
+        }
+        for (let day = 1; day <= daysInMonth; day++) {
+          const ds = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+          const dow = (startDow + day - 1) % 7;
+          const evs = byDate[ds] || [];
+          const dots = [];
+          evs.forEach((ev) => {
+            const p = (ev.performers || [])[0];
+            const c = PERFORMER_COLORS[p]?.border || '#38bdf8';
+            if (dots.length < 4) dots.push(`<span class="cal-dot" style="background:${c};"></span>`);
+          });
+          const cls = [
+            'cal-cell',
+            dow === 0 ? 'sun' : dow === 6 ? 'sat' : '',
+            ds === today ? 'today' : '',
+            ds === calSelectedDate ? 'selected' : '',
+            evs.length ? 'has-ev' : ''
+          ].filter(Boolean).join(' ');
+
+          cells += `
+            <div class="${cls}" data-action="cal-day" data-date="${ds}">
+              <div class="cal-day-num">${day}</div>
+              ${dots.length ? `<div class="cal-dots">${dots.join('')}</div>` : ''}
+              ${evs.length > 0 ? `<div class="cal-count">${evs.length}件</div>` : ''}
+            </div>`;
+        }
+
+        const selEvents = (calSelectedDate && byDate[calSelectedDate]) ? byDate[calSelectedDate] : [];
+        let detailHtml = '';
+        if (calSelectedDate) {
+          detailHtml = `
+            <div class="cal-detail-title">
+              <span>📅 ${escapeHtml(calSelectedDate)} の予定（${selEvents.length}件）</span>
+              <button class="btn btn-soft btn-sm" type="button" data-action="cal-clear">閉じる</button>
+            </div>
+            ${selEvents.length
+              ? selEvents.map((ev) => renderEventCardHtml(ev, overlaps)).join('')
+              : '<div class="empty-box" style="padding:18px;">この日の予定はありません</div>'
+            }`;
+        } else {
+          detailHtml = `<div style="text-align:center;font-size:12px;color:#64748b;margin-top:8px;">日付をタップすると下に予定が表示されます</div>`;
+        }
+
+        return `
+          <div class="cal-card">
+            <div class="cal-head">
+              <button class="cal-nav-btn" type="button" data-action="cal-prev">◀ 前月</button>
+              <div class="cal-month-title">${calYear}年 ${calMonth + 1}月</div>
+              <button class="cal-nav-btn" type="button" data-action="cal-next">翌月 ▶</button>
+            </div>
+            <div class="cal-grid">
+              ${dows}
+              ${cells}
+            </div>
+          </div>
+          ${detailHtml}
+        `;
+      }
+
+      function render() {
+        const main = $('mainContent');
+        const overlaps = computeOverlaps(events);
+
+        if (activeView === 'calendar') {
+          main.innerHTML = renderCalendarHtml(overlaps);
+          return;
+        }
+
+        const list = getFilteredEvents();
+        if (!list.length) {
+          main.innerHTML = `
+            <div class="empty-box">
+              <div style="font-size:28px;margin-bottom:6px;">🎀</div>
+              <strong>${activeTab === 'upcoming' ? '今日以降の予定はまだありません' : '過去ログはありません'}</strong>
+              <div style="margin-top:6px;font-size:12px;">
+                ${isUnlocked ? '上の「＋ 予定を手入力」や「🖼️ 画像から取込」から追加できます。' : '右上の鍵マークから合言葉「gizga」で編集モードを解除できます。'}
+              </div>
+            </div>`;
+          return;
+        }
+
+        if (activeView === 'timeline') {
+          main.innerHTML = renderTimelineHtml(list, overlaps);
+          return;
+        }
+
+        main.innerHTML = list.map((ev) => renderEventCardHtml(ev, overlaps)).join('');
+      }
+
+      function renderTimelineHtml(list, overlaps) {
+        const byDate = {};
+        list.forEach((ev) => (byDate[ev.date] ||= []).push(ev));
+
+        return Object.keys(byDate).map((date) => {
+          const dayEvents = byDate[date];
+          const blocks = [];
+          const tbdList = [];
+
+          dayEvents.forEach((ev) => {
+            const hasPerf = toMin(ev.perfStart) !== null;
+            const hasBonus = toMin(ev.bonusStart) !== null;
+            const pickedSlots = Array.isArray(privateMap[ev.id]?.selectedSlots) ? privateMap[ev.id].selectedSlots : [];
+            const slotBlocks = [];
+            pickedSlots.forEach((sl) => {
+              const r = parseSlotTime(sl);
+              if (r) {
+                const label = '📸 ' + sl.replace(/\d{1,2}:\d{2}\s*[-〜~]\s*\d{1,2}:\d{2}/, '').trim();
+                slotBlocks.push({ kind: 'slot', label: label || '📸 参加枠', start: r.start, end: r.end, ev });
+              }
+            });
+            if (!hasPerf && !hasBonus && !slotBlocks.length) {
+              tbdList.push(ev);
+              return;
+            }
+            if (hasPerf) {
+              const s = toMin(ev.perfStart);
+              const e = toMin(ev.perfEnd) !== null ? toMin(ev.perfEnd) : s + 20;
+              blocks.push({ kind: 'perf', label: '🎤 出番', start: s, end: Math.max(e, s + 15), ev });
+            }
+            if (hasBonus) {
+              const s = toMin(ev.bonusStart);
+              const e = toMin(ev.bonusEnd) !== null ? toMin(ev.bonusEnd) : s + 60;
+              blocks.push({ kind: 'bonus', label: '📸 特典会', start: s, end: Math.max(e, s + 20), ev });
+            }
+            slotBlocks.forEach((sb) => blocks.push(sb));
+          });
+
+          if (!blocks.length) {
+            return `
+              <div class="timeline-day">
+                <div class="tl-header"><span>📅 ${escapeHtml(date)}</span><span style="font-size:11px;color:#64748b;">出番・特典会のみ表示</span></div>
+                <div style="font-size:12px;color:#64748b;">時間確定のブロックはありません。</div>
+                ${tbdList.length ? `<div class="tl-tbd-list"><strong>⏳ 時間未定・タイテ待ち</strong><br/>${tbdList.map((e) => `・${escapeHtml(e.title)}`).join('<br/>')}</div>` : ''}
+              </div>`;
+          }
+
+          const minM = Math.floor(Math.min(...blocks.map((b) => b.start)) / 30) * 30;
+          const maxM = Math.ceil(Math.max(...blocks.map((b) => b.end)) / 30) * 30;
+          const pxPerMin = 1.6;
+          const height = Math.max(90, (maxM - minM) * pxPerMin);
+
+          blocks.sort((a, b) => a.start - b.start || a.end - b.end);
+          const laneEnds = [];
+          blocks.forEach((b) => {
+            let lane = laneEnds.findIndex((end) => end <= b.start);
+            if (lane === -1) { lane = laneEnds.length; laneEnds.push(b.end); }
+            else { laneEnds[lane] = b.end; }
+            b.lane = lane;
+          });
+          const totalLanes = Math.max(1, laneEnds.length);
+
+          let linesHtml = '';
+          for (let m = minM; m <= maxM; m += 30) {
+            const top = (m - minM) * pxPerMin;
+            linesHtml += `
+              <div class="tl-hour-line" style="top:${top}px;">
+                <span class="tl-hour-label">${minToStr(m)}</span>
+              </div>`;
+          }
+
+          const blocksHtml = blocks.map((b) => {
+            const top = (b.start - minM) * pxPerMin;
+            const h = Math.max(28, (b.end - b.start) * pxPerMin);
+            const widthPct = 100 / totalLanes;
+            const leftPct = b.lane * widthPct;
+            const isOv = (overlaps[b.ev.id] || []).length > 0;
+            const perfName = (b.ev.performers || [])[0] || '';
+            return `
+              <div class="tl-block ${b.kind === 'bonus' ? 'bonus' : b.kind === 'slot' ? 'slot' : ''} ${isOv ? 'overlap-b' : ''}"
+                   style="top:${top}px;height:${h}px;left:calc(${leftPct}% + 2px);width:calc(${widthPct}% - 4px);${b.kind === 'slot' && perfName && PERFORMER_COLORS[perfName] ? `background:${PERFORMER_COLORS[perfName].bg};border-color:${PERFORMER_COLORS[perfName].border};color:${PERFORMER_COLORS[perfName].fg};` : ''}">
+                <div class="tl-block-time">${b.label} ${minToStr(b.start)}-${minToStr(b.end)}</div>
+                <div class="tl-block-title">${escapeHtml(perfName ? `${perfName}｜${b.ev.title}` : b.ev.title)}</div>
+              </div>`;
+          }).join('');
+
+          return `
+            <div class="timeline-day">
+              <div class="tl-header">
+                <span>📅 ${escapeHtml(date)}</span>
+                <span style="font-size:11px;color:#0284c7;">出番・特典会のみ</span>
+              </div>
+              <div class="tl-canvas" style="height:${height + 16}px;">
+                ${linesHtml}
+                ${blocksHtml}
+              </div>
+              ${tbdList.length ? `<div class="tl-tbd-list"><strong>⏳ 時間未定・タイテ待ち</strong><br/>${tbdList.map((e) => `・${escapeHtml(e.title)}`).join('<br/>')}</div>` : ''}
+            </div>`;
+        }).join('');
+      }
+
+      function openModal(id) { $(id).classList.add('open'); }
+      function closeModal(id) { $(id).classList.remove('open'); }
+
+      function setUnlocked(val) {
+        isUnlocked = val;
+        const btn = $('lockBtn');
+        btn.classList.toggle('unlocked', val);
+        btn.textContent = val ? '🔓 編集中' : '🔒 閲覧中';
+        $('editBar').classList.toggle('show', val);
+        render();
+      }
+
+      function openEventForm(ev = null) {
+        $('eventModalTitle').textContent = ev ? '予定を編集' : '予定を登録';
+        $('fId').value = ev ? ev.id : '';
+        $('fDate').value = ev ? ev.date : todayStr();
+        $('fType').value = ev ? (ev.type || 'ライブ') : 'ライブ';
+        $('fTitle').value = ev ? ev.title : '';
+        $('fVenue').value = ev ? (ev.venue || '') : '';
+        $('fOpen').value = ev ? (ev.openTime || '') : '';
+        $('fStart').value = ev ? (ev.startTime || '') : '';
+        $('fPerfStart').value = ev ? (ev.perfStart || '') : '';
+        $('fPerfEnd').value = ev ? (ev.perfEnd || '') : '';
+        $('fBonusStart').value = ev ? (ev.bonusStart || '') : '';
+        $('fBonusEnd').value = ev ? (ev.bonusEnd || '') : '';
+        $('fBonusNote').value = ev ? (ev.bonusNote || '') : '';
+        $('fTicketUrl').value = ev ? (ev.ticketUrl || '') : '';
+        $('fSlots').value = ev && Array.isArray(ev.slots) ? ev.slots.join('\n') : '';
+        $('fMemo').value = ev ? (ev.memo || '') : '';
+        syncFormTbdState();
+        $('fTbd').checked = ev ? (canBeTbd(ev.type) && Boolean(ev.isTbd)) : false;
+
+        const evPerfs = ev ? (ev.performers || []) : [];
+        document.querySelectorAll('input[name="perfCheck"]').forEach((cb) => {
+          cb.checked = evPerfs.includes(cb.value);
+        });
+        const custom = evPerfs.filter((p) => !PRESET_PERFORMERS.includes(p));
+        $('fCustomPerformers').value = custom.join(', ');
+
+        $('btnDeleteEvent').classList.toggle('hidden', !ev);
+        openModal('eventModal');
+      }
+
+      function findMatchForDraft(draft) {
+        if (!draft.date) return null;
+        const sameDay = events.filter((e) => e.date === draft.date);
+        if (!sameDay.length) return null;
+        const titleLow = (draft.title || '').toLowerCase().trim();
+        for (const e of sameDay) {
+          const eTitleLow = (e.title || '').toLowerCase().trim();
+          if (titleLow && eTitleLow && (titleLow.includes(eTitleLow) || eTitleLow.includes(titleLow))) return e;
+        }
+        const tbd = sameDay.find((e) => e.isTbd);
+        if (tbd) return tbd;
+        return null;
+      }
+
+      function renderAiCandidates() {
+        const box = $('aiCandidates');
+        if (!aiDrafts.length) {
+          box.innerHTML = '';
+          $('btnApplyCandidates').classList.add('hidden');
+          return;
+        }
+        $('btnApplyCandidates').classList.remove('hidden');
+
+        box.innerHTML = aiDrafts.map((d, idx) => {
+          const match = d._matchId ? events.find((e) => e.id === d._matchId) : null;
+          const dateInvalid = !d.date;
+          return `
+            <div class="cand-card" data-idx="${idx}">
+              ${match ? `<div class="match-badge">🔄 既存の予定に一致：${escapeHtml(match.title)}</div>` : ''}
+              ${match ? `
+                <div class="form-group">
+                  <select class="form-select" data-cand="mode" data-idx="${idx}">
+                    <option value="update" ${d._mode !== 'new' ? 'selected' : ''}>既存の予定を更新（メモ・チケ保持）</option>
+                    <option value="new" ${d._mode === 'new' ? 'selected' : ''}>新規として追加</option>
+                  </select>
+                </div>` : ''}
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label class="form-label">日付 ${dateInvalid ? '（未入力！）' : ''}</label>
+                  <input class="form-input ${dateInvalid ? 'invalid' : ''}" type="date" value="${escapeHtml(d.date || '')}" data-cand="date" data-idx="${idx}" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">種類</label>
+                  <select class="form-select" data-cand="type" data-idx="${idx}">
+                    ${['ライブ','撮影会','デート特典','オフ会','ゲスト出勤'].map((t) => `<option value="${t}" ${d.type === t ? 'selected' : ''}>${t}</option>`).join('')}
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">イベント名</label>
+                <input class="form-input" type="text" value="${escapeHtml(d.title || '')}" data-cand="title" data-idx="${idx}" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">出演者（カンマ区切り）</label>
+                <input class="form-input" type="text" placeholder="例：義澄牙-GIZGA-, ExciteOneSelf" value="${escapeHtml((d.performers || []).join(', '))}" data-cand="performers" data-idx="${idx}" />
+                ${(Array.isArray(d.performers) && d.performers.length >= 2) ? `<button class="split-btn" type="button" data-cand="split" data-idx="${idx}">👥 出演者ごとに予定を分ける（${d.performers.length}人分）</button>` : ''}
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label class="form-label">出番</label>
+                  <input class="form-input" type="text" placeholder="11:00-11:20" value="${escapeHtml([d.perfStart, d.perfEnd].filter(Boolean).join('-'))}" data-cand="perfRange" data-idx="${idx}" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">特典会</label>
+                  <input class="form-input" type="text" placeholder="11:30-12:30" value="${escapeHtml([d.bonusStart, d.bonusEnd].filter(Boolean).join('-'))}" data-cand="bonusRange" data-idx="${idx}" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">撮影会枠（1行に1枠・空欄なら通常予定）</label>
+                <textarea class="form-textarea" rows="3" placeholder="① 14:00-14:20&#10;② 14:30-14:50" data-cand="slots" data-idx="${idx}">${escapeHtml((d.slots || []).join('\n'))}</textarea>
+              </div>
+              <div style="text-align:right;">
+                <button class="btn btn-danger btn-sm" type="button" data-cand="remove" data-idx="${idx}">除外</button>
+              </div>
+            </div>`;
+        }).join('');
+      }
+
+      async function compressImageForAi(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error('画像の読み込みに失敗しました'));
+          reader.onload = (e) => {
+            const img = new Image();
+            img.onerror = () => reject(new Error('対応していない画像形式です'));
+            img.onload = () => {
+              const maxW = 1280;
+              let { width, height } = img;
+              if (width > maxW) {
+                height = Math.round((height * maxW) / width);
+                width = maxW;
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = width;
+              canvas.height = height;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, width, height);
+              const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+              resolve(dataUrl.split(',')[1]);
+            };
+            img.src = e.target.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function extractJsonArray(text) {
+        const cleaned = text.replace(/```json/gi, '').replace(/```/g, '').trim();
+        const arrStart = cleaned.indexOf('[');
+        const arrEnd = cleaned.lastIndexOf(']');
+        if (arrStart !== -1 && arrEnd !== -1 && arrEnd > arrStart) {
+          return JSON.parse(cleaned.slice(arrStart, arrEnd + 1));
+        }
+        const objStart = cleaned.indexOf('{');
+        const objEnd = cleaned.lastIndexOf('}');
+        if (objStart !== -1 && objEnd !== -1 && objEnd > objStart) {
+          return [JSON.parse(cleaned.slice(objStart, objEnd + 1))];
+        }
+        throw new Error('JSON形式が見つかりませんでした（応答: ' + (cleaned.slice(0, 80) || '空') + '）');
+      }
+
+      // --- Event Listeners ---
+      document.addEventListener('click', (e) => {
+        const closeTarget = e.target.dataset?.close;
+        if (closeTarget) { closeModal(closeTarget); return; }
+
+        const actionEl = e.target.closest('[data-action]');
+        const action = actionEl?.dataset?.action || e.target.dataset?.action;
+        const id = actionEl?.dataset?.id || e.target.dataset?.id;
+        if (action === 'cal-prev') {
+          calMonth -= 1;
+          if (calMonth < 0) { calMonth = 11; calYear -= 1; }
+          render();
+          return;
+        }
+        if (action === 'cal-next') {
+          calMonth += 1;
+          if (calMonth > 11) { calMonth = 0; calYear += 1; }
+          render();
+          return;
+        }
+        if (action === 'cal-day' && actionEl?.dataset?.date) {
+          calSelectedDate = actionEl.dataset.date;
+          render();
+          return;
+        }
+        if (action === 'cal-clear') {
+          calSelectedDate = '';
+          render();
+          return;
+        }
+        if (action === 'toggle-slot' && id) {
+          const sl = actionEl?.dataset?.slot || e.target.dataset?.slot || '';
+          if (sl) {
+            privateMap[id] = privateMap[id] || { bought: false, memo: '', selectedSlots: [] };
+            const cur = Array.isArray(privateMap[id].selectedSlots) ? [...privateMap[id].selectedSlots] : [];
+            const pos = cur.indexOf(sl);
+            if (pos >= 0) cur.splice(pos, 1);
+            else cur.push(sl);
+            privateMap[id].selectedSlots = cur;
+            savePrivate();
+            render();
+          }
+          return;
+        }
+        if (action === 'toggle-ticket' && id) {
+          privateMap[id] = privateMap[id] || { bought: false, memo: '' };
+          privateMap[id].bought = !privateMap[id].bought;
+          savePrivate();
+          render();
+          return;
+        }
+        if (action === 'copy' && id) {
+          const ev = events.find((x) => x.id === id);
+          if (ev) {
+            navigator.clipboard?.writeText(formatShareText(ev))
+              .then(() => showToast('📋 予定テキストをコピーしました！'))
+              .catch(() => showToast('コピーに失敗しました'));
+          }
+          return;
+        }
+        if (action === 'edit' && id) {
+          const ev = events.find((x) => x.id === id);
+          if (ev) openEventForm(ev);
+          return;
+        }
+
+        if (e.target.dataset?.cand === 'remove') {
+          const idx = Number(e.target.dataset.idx);
+          aiDrafts.splice(idx, 1);
+          renderAiCandidates();
+        }
+        if (e.target.dataset?.cand === 'split') {
+          const idx = Number(e.target.dataset.idx);
+          const d = aiDrafts[idx];
+          if (d && Array.isArray(d.performers) && d.performers.length >= 2) {
+            const splitted = d.performers.map((p) => {
+              const norm = normalizePerformerName(p);
+              return {
+                ...d,
+                title: `${d.title || '撮影会'}（${norm}）`,
+                performers: [norm],
+                slots: Array.isArray(d.slots) ? [...d.slots] : [],
+                _matchId: null,
+                _mode: 'new'
+              };
+            });
+            aiDrafts.splice(idx, 1, ...splitted);
+            renderAiCandidates();
+            showToast(`👥 ${splitted.length}人分の予定に分けました！`);
+          }
+        }
+      });
+
+      document.addEventListener('input', (e) => {
+        if (e.target.dataset?.action === 'private-memo') {
+          const id = e.target.dataset.id;
+          privateMap[id] = privateMap[id] || { bought: false, memo: '' };
+          privateMap[id].memo = e.target.value;
+          savePrivate();
+          return;
+        }
+        const cand = e.target.dataset?.cand;
+        if (cand && e.target.dataset.idx !== undefined) {
+          const d = aiDrafts[Number(e.target.dataset.idx)];
+          if (!d) return;
+          if (cand === 'date') {
+            d.date = e.target.value;
+            e.target.classList.toggle('invalid', !d.date);
+          } else if (cand === 'title') d.title = e.target.value;
+          else if (cand === 'performers') {
+            d.performers = e.target.value.split(/[,、]/).map((s) => s.trim()).filter(Boolean);
+          }
+          else if (cand === 'type') d.type = e.target.value;
+          else if (cand === 'mode') d._mode = e.target.value;
+          else if (cand === 'perfRange') {
+            const parts = e.target.value.split(/[-〜~]/).map((s) => s.trim());
+            d.perfStart = parts[0] || '';
+            d.perfEnd = parts[1] || '';
+          } else if (cand === 'bonusRange') {
+            const parts = e.target.value.split(/[-〜~]/).map((s) => s.trim());
+            d.bonusStart = parts[0] || '';
+            d.bonusEnd = parts[1] || '';
+          } else if (cand === 'slots') {
+            d.slots = e.target.value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+          }
+        }
+      });
+
+      $('lockBtn').addEventListener('click', () => {
+        if (isUnlocked) { setUnlocked(false); showToast('🔒 閲覧モードに戻りました'); }
+        else { $('passInput').value = ''; openModal('passModal'); setTimeout(() => $('passInput').focus(), 100); }
+      });
+
+      $('btnUnlockSubmit').addEventListener('click', () => {
+        if ($('passInput').value === PASSCODE) {
+          closeModal('passModal');
+          setUnlocked(true);
+          showToast('🔓 編集モードを解除しました！');
+        } else {
+          showToast('合言葉が違います');
+        }
+      });
+
+      $('btnLockExit').addEventListener('click', () => { setUnlocked(false); showToast('🔒 閲覧モードに戻りました'); });
+
+      $('tabUpcoming').addEventListener('click', () => {
+        activeTab = 'upcoming';
+        $('tabUpcoming').classList.add('active');
+        $('tabPast').classList.remove('active');
+        render();
+      });
+      $('tabPast').addEventListener('click', () => {
+        activeTab = 'past';
+        $('tabPast').classList.add('active');
+        $('tabUpcoming').classList.remove('active');
+        render();
+      });
+
+      function setView(v) {
+        activeView = v;
+        $('viewList').classList.toggle('active', v === 'list');
+        $('viewTimeline').classList.toggle('active', v === 'timeline');
+        $('viewCalendar').classList.toggle('active', v === 'calendar');
+        render();
+      }
+      $('viewList').addEventListener('click', () => setView('list'));
+      $('viewTimeline').addEventListener('click', () => setView('timeline'));
+      $('viewCalendar').addEventListener('click', () => {
+        if (!calSelectedDate) calSelectedDate = todayStr();
+        setView('calendar');
+      });
+
+      ['chipUnbought', 'chipTbd'].forEach((id) => {
+        $(id).addEventListener('click', () => { $(id).classList.toggle('active'); render(); });
+      });
+      $('filterType').addEventListener('change', render);
+      $('filterPerformer').addEventListener('change', render);
+
+      function syncFormTbdState() {
+        const isLive = canBeTbd($('fType').value);
+        const grp = $('fTbdGroup');
+        if (grp) grp.classList.toggle('hidden', !isLive);
+        if (!isLive) $('fTbd').checked = false;
+      }
+      $('fType').addEventListener('change', syncFormTbdState);
+
+      $('btnAddEvent').addEventListener('click', () => openEventForm(null));
+
+      $('eventForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = $('fId').value || `ev_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        const checked = [...document.querySelectorAll('input[name="perfCheck"]:checked')].map((c) => c.value);
+        const custom = $('fCustomPerformers').value.split(',').map((s) => s.trim()).filter(Boolean);
+        const performers = [...new Set([...checked, ...custom])];
+
+        const obj = {
+          id,
+          date: $('fDate').value,
+          type: $('fType').value,
+          title: $('fTitle').value.trim(),
+          performers,
+          venue: $('fVenue').value.trim(),
+          openTime: $('fOpen').value,
+          startTime: $('fStart').value,
+          perfStart: $('fPerfStart').value,
+          perfEnd: $('fPerfEnd').value,
+          bonusStart: $('fBonusStart').value,
+          bonusEnd: $('fBonusEnd').value,
+          bonusNote: $('fBonusNote').value.trim(),
+          ticketUrl: $('fTicketUrl').value.trim(),
+          slots: $('fSlots').value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean),
+          memo: $('fMemo').value.trim(),
+          isTbd: canBeTbd($('fType').value) ? $('fTbd').checked : false
+        };
+
+        const idx = events.findIndex((x) => x.id === id);
+        if (idx >= 0) events[idx] = obj;
+        else events.push(obj);
+
+        if (saveEvents()) {
+          closeModal('eventModal');
+          activeTab = obj.date < todayStr() ? 'past' : 'upcoming';
+          $('tabUpcoming').classList.toggle('active', activeTab === 'upcoming');
+          $('tabPast').classList.toggle('active', activeTab === 'past');
+          render();
+          showToast(`✅ ${obj.date} の予定を保存しました！`);
+        }
+      });
+
+      $('btnDeleteEvent').addEventListener('click', () => {
+        const id = $('fId').value;
+        if (!id || !confirm('この予定を削除しますか？')) return;
+        events = events.filter((x) => x.id !== id);
+        if (saveEvents()) {
+          closeModal('eventModal');
+          render();
+          showToast('🗑️ 予定を削除しました');
+        }
+      });
+
+      
+      function parseScheduleTextLocal(raw) {
+        const lines = String(raw || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+        const curYear = new Date().getFullYear();
+        const curMonth = new Date().getMonth() + 1;
+        const drafts = [];
+        let cur = null;
+
+        const makeDate = (y, m, d) => {
+          const yy = y ? String(y) : String(curYear + (Number(m) < curMonth - 6 ? 1 : 0));
+          return `${yy}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        };
+
+        const flush = () => {
+          if (cur && (cur.title || cur.date)) {
+            cur.performers = [...new Set(cur.performers || [])];
+            cur.isTbd = canBeTbd(cur.type) ? !(cur.perfStart || cur.bonusStart) : false;
+            drafts.push(cur);
+          }
+          cur = null;
+        };
+
+        for (const line of lines) {
+          const dm = line.match(/(?:(20\d{2})[\/\-\.年])?\s*(\d{1,2})[\/\-\.月]\s*(\d{1,2})日?/);
+          if (dm) {
+            if (cur) flush();
+            const dateStr = makeDate(dm[1], dm[2], dm[3]);
+            let type = 'ライブ';
+            if (line.includes('撮影会')) type = '撮影会';
+            else if (line.includes('ゲスト出勤')) type = 'ゲスト出勤';
+            else if (line.includes('デート') || line.includes('オフ会')) type = line.includes('デート') ? 'デート特典' : 'オフ会';
+            cur = {
+              date: dateStr,
+              type,
+              title: line.replace(/https?:\/\/\S+/g, '').trim(),
+              performers: [],
+              venue: '',
+              openTime: '',
+              startTime: '',
+              perfStart: '',
+              perfEnd: '',
+              bonusStart: '',
+              bonusEnd: '',
+              bonusNote: '',
+              slots: [],
+              memo: ''
+            };
+          } else if (!cur) {
+            cur = {
+              date: '',
+              type: line.includes('撮影会') ? '撮影会' : 'ライブ',
+              title: line.replace(/https?:\/\/\S+/g, '').trim(),
+              performers: [],
+              venue: '',
+              openTime: '',
+              startTime: '',
+              perfStart: '',
+              perfEnd: '',
+              bonusStart: '',
+              bonusEnd: '',
+              bonusNote: '',
+              slots: [],
+              memo: ''
+            };
+          }
+
+          // Venue
+          const vm = line.match(/(?:会場|場所|@|＠)\s*[:：]?\s*([^\s/]+(?:\s+[^\s/]+)*)/);
+          if (vm && !cur.venue) cur.venue = vm[1].trim();
+
+          // Performers
+          PRESET_PERFORMERS.forEach((p) => {
+            if (line.includes(p)) cur.performers.push(p);
+          });
+          if (/ゆら/i.test(line)) cur.performers.push('YURA');
+          if (/すい|スイ猫/.test(line)) cur.performers.push('暴動=スイ猫');
+          if (/ひめか/i.test(line)) cur.performers.push('HIMEKA');
+          if (/わさび/i.test(line)) cur.performers.push('WASABI');
+          if (/ねぎ/.test(line)) cur.performers.push('常ねぎ');
+
+          // OPEN / START
+          const om = line.match(/OPEN\s*[:：]?\s*(\d{1,2}:\d{2})/i);
+          if (om) cur.openTime = om[1];
+          const sm = line.match(/START\s*[:：]?\s*(\d{1,2}:\d{2})/i);
+          if (sm) cur.startTime = sm[1];
+
+          // Slot line (e.g. ① 14:00-14:20)
+          if (/[①②③④⑤⑥⑦⑧⑨⑩]/.test(line) && /\d{1,2}:\d{2}\s*[-〜~]\s*\d{1,2}:\d{2}/.test(line)) {
+            cur.slots.push(line);
+            cur.type = '撮影会';
+          }
+
+          // Bonus / Performance range
+          const bm = line.match(/(?:特典会|物販)\s*[:：]?\s*(\d{1,2}:\d{2})\s*[-〜~]\s*(\d{1,2}:\d{2})/);
+          if (bm) { cur.bonusStart = bm[1]; cur.bonusEnd = bm[2]; }
+          const pm = line.match(/(?:出番|ライブ)\s*[:：]?\s*(\d{1,2}:\d{2})\s*[-〜~]\s*(\d{1,2}:\d{2})/);
+          if (pm) { cur.perfStart = pm[1]; cur.perfEnd = pm[2]; }
+
+          // Keep URLs / extra lines in memo if not already title
+          if (line !== cur.title) {
+            cur.memo = cur.memo ? `${cur.memo}\n${line}` : line;
+          }
+        }
+        flush();
+        return drafts;
+      }
+
+      $('btnTextImport').addEventListener('click', () => {
+        $('textImportStatus').textContent = '';
+        openModal('textImportModal');
+      });
+
+      $('btnRunTextParse').addEventListener('click', () => {
+        const raw = $('textImportArea').value.trim();
+        if (!raw) {
+          $('textImportStatus').textContent = '⚠️ テキストを貼り付けてください';
+          return;
+        }
+        const parsed = parseScheduleTextLocal(raw);
+        if (!parsed.length) {
+          $('textImportStatus').textContent = '⚠️ 予定を読み取れませんでした';
+          return;
+        }
+        aiDrafts = parsed.map((item) => {
+          const match = findMatchForDraft(item);
+          return { ...item, _matchId: match ? match.id : null, _mode: match ? 'update' : 'new' };
+        });
+        closeModal('textImportModal');
+        $('aiStatus').textContent = `✅ テキストから${aiDrafts.length}件を読み取りました（確認・修正して登録）`;
+        renderAiCandidates();
+        openModal('aiModal');
+      });
+
+      $('btnAiImport').addEventListener('click', () => {
+        aiDrafts = [];
+        $('aiStatus').textContent = '';
+        renderAiCandidates();
+        openModal('aiModal');
+      });
+
+      $('btnRunAiParse').addEventListener('click', async () => {
+        const file = $('aiFileInput').files[0];
+        const apiKey = $('aiApiKey').value.trim();
+        if (!file) { $('aiStatus').textContent = '⚠️ 画像を選択してください'; return; }
+        if (!apiKey) {
+          $('aiStatus').textContent = '⚠️ 自動読み取りにはGemini APIキーが必要です';
+          return;
+        }
+        try { localStorage.setItem(STORAGE_KEY_API, apiKey); } catch (e) {}
+
+        $('aiStatus').textContent = '⏳ 画像を解析中...';
+        try {
+          const b64 = await compressImageForAi(file);
+          const prompt = `あなたはアイドルのイベント画像解析アシスタントです。画像から予定を抽出し、JSON配列のみを返してください。余計な説明文は不要です。
+優先抽出する出演者: ${PRESET_PERFORMERS.join(', ')}
+各要素のキー:
+date (YYYY-MM-DD。画像に日付がなければ空文字""),
+type ("ライブ"|"撮影会"|"デート特典"|"オフ会"|"ゲスト出勤"),
+title (イベント名),
+performers (出演者名の配列),
+venue (会場名),
+openTime (HH:MM),
+startTime (HH:MM),
+perfStart (HH:MM),
+perfEnd (HH:MM),
+bonusStart (HH:MM),
+bonusEnd (HH:MM),
+bonusNote (ブースや並行/終演後など),
+slots (撮影会の枠一覧。例: ["① 14:00-14:20","② 14:30-14:50"]。なければ[]),
+memo (料金やドリンク代など)`;
+
+          // Interactions API（AQ系キー・x-goog-api-keyヘッダー対応）
+          const models = ['gemini-3.5-flash-lite', 'gemini-3.5-flash'];
+          let res = null;
+          let lastStatus = 0;
+          let lastDetail = '';
+
+          for (const model of models) {
+            res = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'x-goog-api-key': apiKey
+              },
+              body: JSON.stringify({
+                model,
+                input: [
+                  { type: 'text', text: prompt },
+                  { type: 'image', data: b64, mime_type: 'image/jpeg' }
+                ]
+              })
+            });
+            lastStatus = res.status;
+            if (res.ok) break;
+            try {
+              const errJson = await res.json();
+              lastDetail = errJson?.error?.message || '';
+            } catch (e) {}
+            if (res.status !== 404) break;
+          }
+
+          if (!res || !res.ok) {
+            throw new Error(lastDetail ? `APIエラー (${lastStatus}): ${lastDetail}` : `APIエラー (${lastStatus})`);
+          }
+          const data = await res.json();
+          // レスポンス内のあらゆる階層からテキストを確実に回収
+          const texts = [];
+          const collectText = (node) => {
+            if (!node) return;
+            if (typeof node === 'string') return;
+            if (Array.isArray(node)) { node.forEach(collectText); return; }
+            if (typeof node === 'object') {
+              if (typeof node.text === 'string') texts.push(node.text);
+              for (const k of Object.keys(node)) {
+                if (k !== 'text') collectText(node[k]);
+              }
+            }
+          };
+          collectText(data);
+          const text = texts.join('\n').trim();
+          const parsed = extractJsonArray(text);
+          aiDrafts = parsed.map((item) => {
+            const match = findMatchForDraft(item);
+            return { ...item, _matchId: match ? match.id : null, _mode: match ? 'update' : 'new' };
+          });
+          $('aiStatus').textContent = `✅ ${aiDrafts.length}件を読み取りました（日付未入力は赤枠）`;
+          renderAiCandidates();
+        } catch (err) {
+          $('aiStatus').textContent = `❌ 読み取り失敗: ${err.message}`;
+        }
+      });
+
+      $('btnApplyCandidates').addEventListener('click', () => {
+        if (aiDrafts.some((d) => !d.date)) {
+          showToast('⚠️ 赤枠の日付を入力してください');
+          return;
+        }
+        let targetDate = todayStr();
+        aiDrafts.forEach((d) => {
+          targetDate = d.date;
+          if (d._matchId && d._mode !== 'new') {
+            const idx = events.findIndex((e) => e.id === d._matchId);
+            if (idx >= 0) {
+              const old = events[idx];
+              const merged = {
+                ...old,
+                venue: d.venue || old.venue,
+                openTime: d.openTime || old.openTime,
+                startTime: d.startTime || old.startTime,
+                perfStart: d.perfStart || old.perfStart,
+                perfEnd: d.perfEnd || old.perfEnd,
+                bonusStart: d.bonusStart || old.bonusStart,
+                bonusEnd: d.bonusEnd || old.bonusEnd,
+                bonusNote: d.bonusNote || old.bonusNote,
+                memo: d.memo ? (old.memo ? `${old.memo}\n${d.memo}` : d.memo) : old.memo,
+                performers: [...new Set([...(old.performers || []), ...(d.performers || [])])]
+              };
+              if (merged.perfStart || merged.bonusStart) merged.isTbd = false;
+              events[idx] = merged;
+              return;
+            }
+          }
+          events.push({
+            id: `ev_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            date: d.date,
+            type: d.type || 'ライブ',
+            title: d.title || '無題のイベント',
+            performers: d.performers || [],
+            venue: d.venue || '',
+            openTime: d.openTime || '',
+            startTime: d.startTime || '',
+            perfStart: d.perfStart || '',
+            perfEnd: d.perfEnd || '',
+            bonusStart: d.bonusStart || '',
+            bonusEnd: d.bonusEnd || '',
+            bonusNote: d.bonusNote || '',
+            ticketUrl: '',
+            slots: Array.isArray(d.slots) ? d.slots : [],
+            memo: d.memo || '',
+            isTbd: canBeTbd(d.type) ? !(d.perfStart || d.bonusStart) : false
+          });
+        });
+
+        if (saveEvents()) {
+          closeModal('aiModal');
+          activeTab = targetDate < todayStr() ? 'past' : 'upcoming';
+          $('tabUpcoming').classList.toggle('active', activeTab === 'upcoming');
+          $('tabPast').classList.toggle('active', activeTab === 'past');
+          $('chipUnbought').classList.remove('active');
+          $('chipTbd').classList.remove('active');
+          $('filterType').value = '';
+          $('filterPerformer').value = '';
+          render();
+          showToast(`✅ ${aiDrafts.length}件を登録／更新しました！`);
+        }
+      });
+
+      $('btnShareData').addEventListener('click', () => {
+        $('shareJsonArea').value = JSON.stringify(events, null, 2);
+        openModal('shareModal');
+      });
+
+      $('btnExportJson').addEventListener('click', () => {
+        const text = JSON.stringify(events);
+        $('shareJsonArea').value = text;
+        navigator.clipboard?.writeText(text)
+          .then(() => showToast('📋 共有データをコピーしました！'))
+          .catch(() => showToast('テキストを選択してコピーしてください'));
+      });
+
+      $('btnImportJson').addEventListener('click', () => {
+        try {
+          const parsed = JSON.parse($('shareJsonArea').value);
+          if (!Array.isArray(parsed)) throw new Error('配列形式ではありません');
+          events = parsed;
+          if (saveEvents()) {
+            closeModal('shareModal');
+            render();
+            showToast(`✅ ${events.length}件の予定を読み込みました！`);
+          }
+        } catch (err) {
+          showToast('⚠️ データの形式が正しくありません');
+        }
+      });
+
+      // GAS Sync UI events
+      $('syncBadge').addEventListener('click', () => {
+        if (getGasUrl()) pullFromCloud(false);
+        else { $('shareJsonArea').value = JSON.stringify(events, null, 2); openModal('shareModal'); }
+      });
+      $('btnSaveGasUrl').addEventListener('click', () => {
+        const u = $('gasUrlInput').value.trim();
+        try {
+          if (u) localStorage.setItem(STORAGE_KEY_GAS, u);
+          else localStorage.removeItem(STORAGE_KEY_GAS);
+        } catch (e) {}
+        const effective = getGasUrl();
+        if (effective) pullFromCloud(false);
+        else { updateSyncBadge('📱 端末のみ'); showToast('端末のみ保存モードにしました'); }
+      });
+      $('btnSyncNow').addEventListener('click', () => pullFromCloud(false));
+
+      // --- Instant Boot ---
+      initPerformerUi();
+      safeLoadStorage();
+      render();
+      // 画面は即時表示しつつ、裏でスプレッドシートから最新を自動取得
+      if (getGasUrl()) pullFromCloud(true);
+    })();
+  </script>
+</body>
+</html>
